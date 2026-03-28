@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>VeriPulse · Real‑time crisis guidance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f5f7fb;
+      color: #0f172a;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 1rem 1rem 1.5rem;
+    }
+
+    /* header (hero banner) */
+    .hero-banner {
+      text-align: center;
+      margin-bottom: 1.8rem;
+      padding: 0.8rem 0;
+    }
+    .hero-banner h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #dc2626, #2563eb);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .hero-banner p.tagline {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #334155;
+      margin-top: 0.2rem;
+    }
+    .hero-banner .sub {
+      font-size: 0.8rem;
+      color: #5b6e8c;
+      margin-top: 0.2rem;
+    }
+
+    /* cards */
+    .card {
+      background: white;
+      border-radius: 1.2rem;
+      padding: 1rem;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      border: 1px solid #edf2f7;
+      transition: box-shadow 0.2s;
+    }
+
+    /* location selector */
+    .location-selectors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 0.6rem 0 0.2rem;
+    }
+    select {
+      flex: 1;
+      padding: 0.6rem 0.8rem;
+      border-radius: 60px;
+      border: 1px solid #cbd5e1;
+      background: white;
+      font-size: 0.85rem;
+    }
+    .location-helper {
+      font-size: 0.75rem;
+      color: #4b5563;
+      margin-top: 0.3rem;
+    }
+
+    /* local alert – big */
+    .local-alert-card {
+      background: white;
+      border-left: 5px solid #2563eb;
+      padding: 1rem;
+      border-radius: 1rem;
+    }
+    .alert-location {
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+    .alert-message {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 0.5rem 0;
+    }
+    .urgency-badge {
+      display: inline-block;
+      padding: 0.2rem 0.7rem;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+    .urgency-danger { background: #fee2e2; color: #b91c1c; }
+    .urgency-warning { background: #fffbeb; color: #b45309; }
+    .urgency-safe { background: #e0f2e9; color: #166534; }
+    .alert-meta {
+      font-size: 0.7rem;
+      color: #5b6e8c;
+      margin: 0.4rem 0;
+    }
+    .alert-action {
+      margin-top: 0.6rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid #eef2f8;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    /* action box – compact */
+    .action-box {
+      background: #fef9e6;
+      border-left: 4px solid #f59e0b;
+      padding: 0.6rem 1rem;
+    }
+    .action-box h3 {
+      font-size: 0.9rem;
+      margin-bottom: 0.2rem;
+    }
+    .action-list {
+      padding-left: 1.2rem;
+      font-size: 0.85rem;
+    }
+    .action-list li {
+      margin-bottom: 0.2rem;
+    }
+
+    /* nearby alerts – primary + secondary */
+    .primary-nearby {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+      border-radius: 1rem;
+      padding: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+    .secondary-nearby-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .secondary-item {
+      background: #f8fafc;
+      border-radius: 0.8rem;
+      padding: 0.7rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      border-left: 3px solid #cbd5e1;
+    }
+    .secondary-item:hover {
+      background: #eef2ff;
+    }
+    .secondary-location {
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .secondary-message {
+      font-size: 0.75rem;
+      margin: 0.2rem 0;
+    }
+    .secondary-tag {
+      font-size: 0.65rem;
+      font-weight: 600;
+      display: inline-block;
+      margin-top: 0.2rem;
+    }
+
+    /* modal (for secondary click) */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: white;
+      max-width: 90%;
+      width: 360px;
+      border-radius: 1.5rem;
+      padding: 1.2rem;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 0.8rem;
+      right: 1rem;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* search */
+    .search-input {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border-radius: 80px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+    .search-btn {
+      margin-top: 0.5rem;
+      width: 100%;
+      background: #1e3a8a;
+      color: white;
+      border: none;
+      padding: 0.6rem;
+      border-radius: 80px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .grouped-results {
+      margin-top: 1rem;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .city-group {
+      margin-bottom: 0.8rem;
+    }
+    .city-group h4 {
+      font-size: 0.8rem;
+      margin-bottom: 0.3rem;
+      color: #1e3a8a;
+    }
+    .search-result-item {
+      background: #f8fafc;
+      border-radius: 0.8rem;
+      padding: 0.5rem;
+      margin-bottom: 0.4rem;
+      font-size: 0.75rem;
+    }
+
+    .live-badge {
+      display: inline-block;
+      background: #fee2e2;
+      padding: 0.2rem 0.6rem;
+      border-radius: 40px;
+      font-size: 0.6rem;
+      font-weight: 600;
+      color: #b91c1c;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 0.7; }
+      70% { opacity: 1; }
+      100% { opacity: 0.7; }
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 1rem;
+      font-size: 0.65rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Hero banner -->
+  <div class="hero-banner">
+    <h1>VeriPulse</h1>
+    <p class="tagline">One Truth. Verified Instantly.</p>
+    <p class="sub">Real‑time crisis alerts with hyperlocal accuracy</p>
+  </div>
+
+  <!-- 1. GLOBAL SEARCH (now first) -->
+  <div class="card">
+    <h3 style="font-size:0.9rem;"><i class="fas fa-globe"></i> Global Search & Verification</h3>
+    <input type="text" id="searchInput" class="search-input" placeholder='e.g., "rain", "fire", "protest in Delhi"' autocomplete="off">
+    <button id="searchBtn" class="search-btn"><i class="fas fa-search"></i> Search anywhere</button>
+    <div id="searchResults"></div>
+  </div>
+
+  <!-- 2. YOUR LOCATION (second) -->
+  <div class="card">
+    <h3 style="font-size:0.9rem;"><i class="fas fa-map-marker-alt"></i> Your Location</h3>
+    <div class="location-selectors">
+      <select id="citySelect"></select>
+      <select id="areaSelect"></select>
+      <select id="subareaSelect"></select>
+    </div>
+    <div id="locationHelper" class="location-helper"></div>
+  </div>
+
+  <!-- 3. LOCAL ALERT -->
+  <div class="card" id="localAlertCard">
+    <h3 style="font-size:0.8rem; color:#4b5563; margin-bottom:0.3rem;"><i class="fas fa-shield-alt"></i> Local Alert</h3>
+    <div id="localAlertContainer"></div>
+  </div>
+
+  <!-- 4. WHAT YOU SHOULD DO NOW (only from local alert, dynamic) -->
+  <div class="card action-box">
+    <h3><i class="fas fa-bolt"></i> What You Should Do Now</h3>
+    <div id="actionList" class="action-list">
+      <ul><li>Select your location</li></ul>
+    </div>
+  </div>
+
+  <!-- 5. NEARBY ALERTS -->
+  <div class="card">
+    <h3 style="font-size:0.9rem;"><i class="fas fa-location-arrow"></i> Nearby Alerts</h3>
+    <div id="nearbyContainer"></div>
+  </div>
+
+  <footer>VeriPulse — Know what to do, instantly</footer>
+</div>
+
+<!-- Modal for secondary alerts -->
+<div id="alertModal" class="modal">
+  <div class="modal-content">
+    <span class="modal-close">&times;</span>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  // ======================== MOCK DATA ========================
+  const citiesData = {
+    Mumbai: { areas: { "Andheri": ["East","West"], "Borivali": ["East","West"], "Kandivali": ["East","West"], "Malad": ["East","West"], "Dadar": ["Central","West"] } },
+    Delhi: { areas: { "Connaught Place": ["Inner","Outer"], "Sarojini Nagar": ["Main","Residential"], "Dwarka": ["Sector 6","Sector 8"], "Rohini": ["Sector 9","Sector 15"] } },
+    Pune: { areas: { "Koregaon Park": ["North","South"], "Hinjewadi": ["Phase 1","Phase 2"], "Kothrud": ["Bavdhan","Mayur Colony"] } },
+    Hyderabad: { areas: { "Gachibowli": ["Financial District","DLF"], "HITEC City": ["Cyber Towers","Madhapur"], "Jubilee Hills": ["Road No. 36","Road No. 45"] } },
+    Bangalore: { areas: { "Indiranagar": ["100 Feet Road","CMH Road"], "Whitefield": ["ITPL","Brookefield"], "Koramangala": ["1st Block","3rd Block"] } },
+    Chennai: { areas: { "Velachery": ["Vijaya Nagar","Tansi Nagar"], "T. Nagar": ["Pondy Bazaar","North Usman Road"], "Adyar": ["Gandhi Nagar","Indira Nagar"] } },
+    Kolkata: { areas: { "Salt Lake": ["Sector V","Sector I"], "Howrah": ["Howrah Station","Shibpur"], "Park Street": ["Park Street Area","Camac Street"] } }
+  };
+
+  const alertTemplates = [
+    { type: "weather", priority: "warning", message: "Heavy rain expected. Avoid waterlogged streets.", source: "IMD", guidance: "Avoid low-lying roads in {subarea}. Use main roads." },
+    { type: "weather", priority: "warning", message: "Waterlogging in low-lying areas. Stay indoors.", source: "BMC", guidance: "Stay indoors near {subarea}. Avoid waterlogged stretches." },
+    { type: "evacuation", priority: "danger", message: "Coastal flooding expected. Evacuate low-lying areas immediately.", source: "NDRF", guidance: "Leave {subarea} coastal belt. Move to higher ground." },
+    { type: "fire", priority: "danger", message: "Fire incident reported. Avoid the area.", source: "Fire Dept", guidance: "Stay away from {subarea} area. Use alternate routes." },
+    { type: "protest", priority: "warning", message: "Protest rally planned. Expect traffic disruptions.", source: "Police", guidance: "Avoid {subarea} and nearby roads. Use metro." },
+    { type: "traffic", priority: "safe", message: "Traffic congestion due to road closure. Use alternate routes.", source: "Traffic Police", guidance: "Avoid {subarea} linking road. Take alternate route." }
+  ];
+
+  // Generate alerts
+  let alerts = [];
+  let alertId = 1;
+  for (let [city, cityData] of Object.entries(citiesData)) {
+    for (let [area, subareas] of Object.entries(cityData.areas)) {
+      for (let subarea of subareas) {
+        const fullSubarea = `${area} ${subarea}`;
+        const num = Math.floor(Math.random() * 2) + 1; // 1-2 per subarea
+        for (let i = 0; i < num; i++) {
+          const template = alertTemplates[Math.floor(Math.random() * alertTemplates.length)];
+          const timestamp = Date.now() - Math.floor(Math.random() * 86400000);
+          alerts.push({
+            id: alertId++,
+            city, area, subarea: fullSubarea,
+            type: template.type,
+            priority: template.priority,
+            message: template.message,
+            source: template.source,
+            guidance: template.guidance.replace("{subarea}", fullSubarea),
+            timestamp
+          });
+        }
+      }
+    }
+  }
+  if (alerts.length === 0) alerts.push({ id:1, city:"Mumbai", area:"Andheri", subarea:"Andheri East", type:"weather", priority:"warning", message:"Heavy rain alert", source:"IMD", guidance:"Avoid low-lying areas", timestamp:Date.now() });
+
+  // Helper: get alerts for exact location
+  function getAlertsForLocation(city, area, subarea) {
+    let filtered = alerts.filter(a => a.city === city);
+    if (area) filtered = filtered.filter(a => a.area === area);
+    if (subarea) filtered = filtered.filter(a => a.subarea === subarea);
+    return filtered;
+  }
+
+  // Highest priority alert for selected location (local)
+  function getLocalAlert(city, area, subarea) {
+    const filtered = getAlertsForLocation(city, area, subarea);
+    if (!filtered.length) return null;
+    const order = { danger: 3, warning: 2, safe: 1 };
+    return filtered.sort((a,b) => (order[b.priority] - order[a.priority]) || (b.timestamp - a.timestamp))[0];
+  }
+
+  // Nearby alerts: same city, different area, with distance (simulated)
+  function getNearbyAlerts(city, area, subarea) {
+    let nearby = alerts.filter(a => a.city === city && (a.area !== area || a.subarea !== subarea));
+    // deduplicate by subarea (latest)
+    const unique = new Map();
+    nearby.forEach(a => { const key = `${a.city}|${a.area}|${a.subarea}`; if (!unique.has(key) || a.timestamp > unique.get(key).timestamp) unique.set(key, a); });
+    let list = Array.from(unique.values());
+    // add simulated distance (just for sort, not displayed)
+    list = list.map(a => ({ ...a, _dist: Math.abs(a.id % 50) / 10 + 0.5 }));
+    const order = { danger: 3, warning: 2, safe: 1 };
+    list.sort((a,b) => (order[b.priority] - order[a.priority]) || (a._dist - b._dist));
+    return list;
+  }
+
+  // Generate action steps ONLY from local alert (dynamic)
+  function getActionSteps(localAlert) {
+    if (!localAlert) return ["No active alerts. Stay aware."];
+    // Extract the guidance and split into bullet points (max 2)
+    const guidance = localAlert.guidance;
+    // Split by sentence or comma, but keep simple
+    let actions = [];
+    // Add the main guidance as one action
+    actions.push(guidance);
+    // Optionally add a second action if there's more info, but keep concise
+    if (localAlert.priority === "danger") {
+      actions.push("Follow official instructions immediately.");
+    } else if (localAlert.priority === "warning") {
+      actions.push("Stay updated for further alerts.");
+    }
+    return actions.slice(0, 2);
+  }
+
+  // Global search (across all cities)
+  function globalSearch(query) {
+    const lower = query.toLowerCase();
+    const matches = alerts.filter(alert =>
+      alert.message.toLowerCase().includes(lower) ||
+      alert.type.toLowerCase().includes(lower) ||
+      alert.source.toLowerCase().includes(lower) ||
+      alert.city.toLowerCase().includes(lower) ||
+      alert.area.toLowerCase().includes(lower)
+    );
+    const grouped = {};
+    matches.forEach(alert => {
+      if (!grouped[alert.city]) grouped[alert.city] = [];
+      grouped[alert.city].push(alert);
+    });
+    return grouped;
+  }
+
+  // Render everything
+  function renderAll() {
+    const city = document.getElementById("citySelect").value;
+    const area = document.getElementById("areaSelect").value;
+    const subarea = document.getElementById("subareaSelect").value;
+    const locationDisplay = subarea ? subarea : (area ? area : city);
+    document.getElementById("locationHelper").innerHTML = `Showing alerts for: ${locationDisplay}`;
+
+    // Local alert
+    const local = getLocalAlert(city, area, subarea);
+    const localContainer = document.getElementById("localAlertContainer");
+    if (local) {
+      const urgencyClass = local.priority === "danger" ? "urgency-danger" : (local.priority === "warning" ? "urgency-warning" : "urgency-safe");
+      localContainer.innerHTML = `
+        <div class="local-alert-card">
+          <div class="alert-location">${local.subarea}, ${local.area}</div>
+          <div class="alert-message">⚠️ ${local.message}</div>
+          <div><span class="urgency-badge ${urgencyClass}">${local.priority.toUpperCase()}</span></div>
+          <div class="alert-meta">${local.source} • ${new Date(local.timestamp).toLocaleTimeString()}</div>
+          <div class="alert-action"><i class="fas fa-lightbulb"></i> ${local.guidance}</div>
+        </div>
+      `;
+    } else {
+      localContainer.innerHTML = `<div style="text-align:center; padding:1rem;">No active alerts in your area</div>`;
+    }
+
+    // What You Should Do Now (only from local alert)
+    const actions = getActionSteps(local);
+    const actionContainer = document.getElementById("actionList");
+    if (actions.length === 0 || !local) {
+      actionContainer.innerHTML = `<ul><li>No immediate actions. Stay aware.</li></ul>`;
+    } else {
+      actionContainer.innerHTML = `<ul>${actions.map(a => `<li>${a}</li>`).join("")}</ul>`;
+    }
+
+    // Nearby alerts (1 primary + up to 2 secondary)
+    const nearbyList = getNearbyAlerts(city, area, subarea);
+    const nearbyContainer = document.getElementById("nearbyContainer");
+    if (nearbyList.length === 0) {
+      nearbyContainer.innerHTML = `<div style="text-align:center; padding:0.5rem;">No nearby alerts</div>`;
+    } else {
+      const primary = nearbyList[0];
+      const secondary = nearbyList.slice(1, 3);
+      let html = `
+        <div class="primary-nearby">
+          <div style="font-weight:700;">Most critical nearby</div>
+          <div style="font-size:1rem; font-weight:700; margin:0.2rem 0;">${primary.subarea}, ${primary.area}</div>
+          <div>⚠️ ${primary.message}</div>
+          <div><span class="urgency-badge ${primary.priority === 'danger' ? 'urgency-danger' : (primary.priority === 'warning' ? 'urgency-warning' : 'urgency-safe')}" style="margin:0.3rem 0;">${primary.priority.toUpperCase()}</span></div>
+          <div class="alert-action" style="border-top:0; padding-top:0;">${primary.guidance}</div>
+        </div>
+      `;
+      if (secondary.length) {
+        html += `<div class="secondary-nearby-list">`;
+        secondary.forEach(alert => {
+          html += `
+            <div class="secondary-item" data-id="${alert.id}">
+              <div class="secondary-location">${alert.subarea}, ${alert.area}</div>
+              <div class="secondary-message">⚠️ ${alert.message}</div>
+              <div class="secondary-tag ${alert.priority === 'danger' ? 'urgency-danger' : (alert.priority === 'warning' ? 'urgency-warning' : 'urgency-safe')}" style="display:inline-block;">${alert.priority.toUpperCase()}</div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+      nearbyContainer.innerHTML = html;
+
+      // attach click handlers to secondary items
+      document.querySelectorAll('.secondary-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const id = parseInt(el.getAttribute('data-id'));
+          const alertData = alerts.find(a => a.id === id);
+          if (alertData) {
+            const modal = document.getElementById('alertModal');
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+              <h3 style="margin-bottom:0.5rem;">${alertData.subarea}, ${alertData.area}</h3>
+              <p><strong>⚠️ ${alertData.message}</strong></p>
+              <p><span class="urgency-badge ${alertData.priority === 'danger' ? 'urgency-danger' : (alertData.priority === 'warning' ? 'urgency-warning' : 'urgency-safe')}">${alertData.priority.toUpperCase()}</span></p>
+              <p><small>${alertData.source} • ${new Date(alertData.timestamp).toLocaleTimeString()}</small></p>
+              <p><i class="fas fa-lightbulb"></i> ${alertData.guidance}</p>
+            `;
+            modal.style.display = 'flex';
+          }
+        });
+      });
+    }
+  }
+
+  // Populate location dropdowns
+  function populateLocations() {
+    const citySelect = document.getElementById("citySelect");
+    const cities = Object.keys(citiesData);
+    citySelect.innerHTML = cities.map(c => `<option value="${c}">${c}</option>`).join("");
+    citySelect.value = "Mumbai";
+    function updateAreas() {
+      const city = citySelect.value;
+      const areas = Object.keys(citiesData[city].areas);
+      const areaSelect = document.getElementById("areaSelect");
+      areaSelect.innerHTML = `<option value="">All areas</option>` + areas.map(a => `<option value="${a}">${a}</option>`).join("");
+      updateSubareas();
+    }
+    function updateSubareas() {
+      const city = citySelect.value;
+      const area = document.getElementById("areaSelect").value;
+      const subareaSelect = document.getElementById("subareaSelect");
+      if (area && citiesData[city].areas[area]) {
+        const subareas = citiesData[city].areas[area];
+        subareaSelect.innerHTML = `<option value="">All subareas</option>` + subareas.map(s => `<option value="${area} ${s}">${area} ${s}</option>`).join("");
+      } else {
+        subareaSelect.innerHTML = `<option value="">All subareas</option>`;
+      }
+      renderAll();
+    }
+    citySelect.addEventListener("change", () => { updateAreas(); renderAll(); });
+    document.getElementById("areaSelect").addEventListener("change", () => { updateSubareas(); renderAll(); });
+    document.getElementById("subareaSelect").addEventListener("change", () => renderAll());
+    updateAreas();
+  }
+
+  // Global search handler
+  async function handleSearch() {
+    const query = document.getElementById("searchInput").value.trim();
+    const resultsDiv = document.getElementById("searchResults");
+    if (!query) {
+      resultsDiv.innerHTML = `<div style="padding:0.3rem;">Please enter a keyword</div>`;
+      return;
+    }
+    resultsDiv.innerHTML = `<div style="padding:0.3rem;"><i class="fas fa-spinner fa-pulse"></i> Searching...</div>`;
+    await new Promise(r => setTimeout(r, 300));
+    const grouped = globalSearch(query);
+    if (Object.keys(grouped).length === 0) {
+      resultsDiv.innerHTML = `<div style="padding:0.3rem;">No matches found for "${query}"</div>`;
+      return;
+    }
+    let html = `<div class="grouped-results">`;
+    for (let [city, alertsList] of Object.entries(grouped)) {
+      html += `<div class="city-group"><h4><i class="fas fa-city"></i> ${city}</h4>`;
+      alertsList.slice(0, 3).forEach(alert => {
+        html += `
+          <div class="search-result-item">
+            <div><strong>${alert.area} · ${alert.subarea}</strong> — ${alert.source}</div>
+            <div style="margin:0.2rem 0;">⚠️ ${alert.message}</div>
+            <div style="font-size:0.65rem;">${alert.priority.toUpperCase()} · ${new Date(alert.timestamp).toLocaleTimeString()}</div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+    }
+    html += `</div>`;
+    resultsDiv.innerHTML = html;
+  }
+
+  // Modal close
+  const modal = document.getElementById('alertModal');
+  document.querySelector('.modal-close').addEventListener('click', () => { modal.style.display = 'none'; });
+  window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+
+  // Event listeners
+  document.getElementById("searchBtn").addEventListener("click", handleSearch);
+  document.getElementById("searchInput").addEventListener("keypress", (e) => { if (e.key === "Enter") handleSearch(); });
+
+  populateLocations();
+  renderAll();
+</script>
+</body>
+</html>
